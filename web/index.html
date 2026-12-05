@@ -23,6 +23,9 @@
       --light-green-hover: #bbf7d0;
       --light-green-border: #86efac;
       --light-green-text: #15803d;
+      --light-yellow-bg: #fefce8;
+      --light-yellow-hover: #fef9c3;
+      --light-yellow-border: #fde047;
       --danger-red: #d93848;
       --danger-soft: #fdecef;
       --border: #e5e8eb;
@@ -338,6 +341,25 @@
       background-color: rgba(0, 0, 0, 0.05);
     }
 
+    .header-dots-btn {
+      width: 42px;
+      height: 42px;
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      border-radius: 12px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .header-dots-btn:hover {
+      background-color: rgba(0, 0, 0, 0.06);
+    }
+
     .add-circle-btn {
       width: 40px;
       height: 40px;
@@ -357,27 +379,27 @@
       background-color: var(--accent-green-dark);
     }
 
-    .add-group-bar-btn {
-      width: 100%;
-      margin-top: 12px;
-      height: 46px;
-      border-radius: 14px;
-      border: 1px dashed #9fb5aa;
-      background-color: var(--surface);
-      color: var(--text-main);
-      font-size: 15px;
-      font-weight: 600;
+    .add-member-icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: none;
+      background-color: var(--accent-green);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(31, 138, 91, 0.22);
+      transition: background-color 0.15s ease, transform 0.08s ease;
     }
 
-    .add-group-bar-btn:hover {
-      background-color: var(--accent-green-soft);
-      border-color: var(--accent-green);
-      color: var(--accent-green);
+    .add-member-icon-btn:hover {
+      background-color: var(--accent-green-dark);
+    }
+
+    .add-member-icon-btn:active {
+      transform: scale(0.95);
     }
 
     .total-balance-card {
@@ -486,26 +508,29 @@
     }
 
     .delete-friend-btn {
-      width: 40px;
-      height: 40px;
-      border: none;
-      border-radius: 12px;
-      background-color: var(--danger-red);
-      color: #ffffff;
-      font-size: 18px;
+      width: 26px;
+      height: 26px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      background-color: #e5e7eb;
+      color: #5f656d;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
       display: grid;
       place-items: center;
       cursor: pointer;
       flex-shrink: 0;
-      transition: background-color 0.15s ease, transform 0.08s ease;
+      transition: background-color 0.15s ease, color 0.15s ease, transform 0.08s ease;
     }
 
     .delete-friend-btn:hover {
-      background-color: #bc2b39;
+      background-color: #d1d5db;
+      color: #1f2937;
     }
 
     .delete-friend-btn:active {
-      transform: scale(0.95);
+      transform: scale(0.94);
     }
 
     .confirm-actions-row {
@@ -593,6 +618,8 @@
     .detail-group-title {
       font-size: 22px;
       font-weight: 700;
+      min-width: 0;
+      word-break: break-word;
     }
 
     .menu-wrap {
@@ -607,9 +634,9 @@
       background-color: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
       padding: 6px;
-      z-index: 40;
+      z-index: 45;
       display: flex;
       flex-direction: column;
     }
@@ -624,6 +651,7 @@
       font-weight: 500;
       color: var(--text-main);
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .dropdown-item:hover {
@@ -634,30 +662,152 @@
       color: var(--danger-red);
     }
 
+    /* Group Balance Hero Button */
     .group-balance-btn {
-      margin-top: 12px;
+      margin-top: 14px;
       width: 100%;
       border: 1px solid var(--border);
       background-color: var(--bg-app);
-      border-radius: 14px;
-      padding: 13px 14px;
+      color: var(--text-main);
+      border-radius: 18px;
+      padding: 16px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       cursor: pointer;
-      font-size: 15px;
       text-align: left;
+      transition: transform 0.08s ease, box-shadow 0.15s ease;
+    }
+
+    .group-balance-btn:active {
+      transform: scale(0.992);
+    }
+
+    .group-balance-btn.positive {
+      background: linear-gradient(135deg, #1f8a5b 0%, #2ba16d 100%);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(31, 138, 91, 0.24);
+    }
+
+    .group-balance-btn.negative {
+      background: linear-gradient(135deg, #d93848 0%, #e45261 100%);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(217, 56, 72, 0.24);
+    }
+
+    .group-balance-small-label {
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0.9;
+      text-transform: lowercase;
+    }
+
+    .group-balance-large-amount {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-top: 2px;
+      line-height: 1.1;
+    }
+
+    /* Bottom Sliding Overlay Drawer (Half-Screen) */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.46);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .bottom-slide-sheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 50dvh;
+      min-height: 300px;
+      max-height: 560px;
+      z-index: 61;
+      transform: translateY(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      display: flex;
+      justify-content: center;
+    }
+
+    .bottom-slide-sheet.open {
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .bottom-slide-sheet-inner {
+      width: 100%;
+      max-width: 680px;
+      height: 100%;
+      background-color: var(--surface);
+      border-top-left-radius: 26px;
+      border-top-right-radius: 26px;
+      box-shadow: 0 -10px 34px rgba(0, 0, 0, 0.22);
+      padding: 20px 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .sheet-scroll-body {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sheet-pay-btn {
+      border: none;
+      border-radius: 10px;
+      background-color: var(--accent-green);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .sheet-pay-btn:hover {
+      background-color: var(--accent-green-dark);
+    }
+
+    .sheet-pay-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Expense Rows */
+    .expense-item-wrap {
+      display: flex;
+      flex-direction: column;
     }
 
     .expense-square {
       background-color: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 15px 16px;
+      padding: 14px 12px 14px 15px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
+      position: relative;
     }
 
     .expense-square.clickable {
@@ -666,8 +816,48 @@
       text-align: left;
     }
 
-    .expense-square.clickable:hover {
-      border-color: var(--accent-green);
+    .expense-square.claim-tile {
+      background-color: var(--light-yellow-bg);
+      border-color: var(--light-yellow-border);
+    }
+
+    .expense-square.claim-tile:hover {
+      background-color: var(--light-yellow-hover);
+      border-color: #facc15;
+    }
+
+    .expense-square.claim-tile .expense-emoji {
+      background-color: rgba(255, 255, 255, 0.78);
+    }
+
+    .expense-square.claim-tile.expanded {
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+      border-bottom-color: transparent;
+    }
+
+    .inline-claim-panel {
+      background-color: var(--surface);
+      border: 1px solid var(--light-yellow-border);
+      border-top: 1px dashed #eab308;
+      border-bottom-left-radius: 16px;
+      border-bottom-right-radius: 16px;
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    .inline-delete-panel {
+      background-color: var(--danger-soft);
+      border: 1px solid #f5c2c7;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
     .expense-left {
@@ -698,7 +888,27 @@
     .expense-payer {
       font-size: 13px;
       color: var(--text-muted);
-      margin-top: 2px;
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .grey-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background-color: #9ca3af;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .expense-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     .expense-amt {
@@ -708,11 +918,96 @@
       white-space: nowrap;
     }
 
-    .detail-actions-row {
+    .expense-dots-btn {
+      width: 32px;
+      height: 36px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 10px;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .expense-dots-btn:hover {
+      background-color: rgba(0, 0, 0, 0.06);
+      color: var(--text-main);
+    }
+
+    #view-group-details {
+      padding-bottom: 84px;
+    }
+
+    .floating-detail-actions {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 68px;
+      z-index: 25;
+      background: linear-gradient(to top, rgba(244, 246, 245, 0.98) 78%, rgba(244, 246, 245, 0));
+      padding: 10px 16px 12px;
+      pointer-events: none;
+    }
+
+    .floating-detail-actions-inner {
+      max-width: 680px;
+      margin: 0 auto;
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-top: 16px;
+      pointer-events: auto;
+    }
+
+    .floating-detail-actions .submit-btn {
+      margin-top: 0;
+      height: 48px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+    }
+
+    /* Standalone Action Choice Buttons on Add Expense Page */
+    .standalone-choice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .standalone-choice-btn {
+      border: 1.5px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text-main);
+      border-radius: 16px;
+      padding: 18px 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+      transition: transform 0.1s ease, box-shadow 0.15s ease, border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .standalone-choice-btn:hover {
+      border-color: var(--accent-green);
+      box-shadow: 0 6px 16px rgba(31, 138, 91, 0.14);
+      transform: translateY(-1px);
+    }
+
+    .standalone-choice-btn:active {
+      transform: scale(0.98);
+    }
+
+    .standalone-choice-btn.active {
+      border-color: var(--accent-green);
+      background-color: var(--accent-green-soft);
+      color: var(--accent-green-dark);
+      box-shadow: 0 4px 14px rgba(31, 138, 91, 0.18);
     }
 
     .segmented-tabs {
@@ -761,6 +1056,12 @@
       border-radius: 14px;
       padding: 12px 14px;
       background-color: #fafbfa;
+    }
+
+    .section-divider-line {
+      border: none;
+      border-top: 2px dashed #9ca3af;
+      margin: 4px 0 14px;
     }
 
     .member-row {
@@ -1011,19 +1312,6 @@
 
       <!-- 1. GROUPS PAGE -->
       <section id="view-groups" class="hidden">
-        <button id="total-balance-btn" type="button" class="total-balance-card">
-          <div>
-            <div class="total-balance-label">Total Balance</div>
-            <div id="total-balance-value" class="total-balance-amount">$0.00</div>
-          </div>
-          <span id="total-balance-pill" class="balance-pill">Settled</span>
-        </button>
-
-        <button id="open-add-group-btn" type="button" class="add-group-bar-btn">
-          <span>+ Add Group</span>
-        </button>
-
-        <div class="section-heading">Active Groups</div>
         <div id="groups-list" class="card-list"></div>
       </section>
 
@@ -1053,73 +1341,50 @@
           <div class="detail-title-row">
             <h2 id="detail-group-name" class="detail-group-title">Group</h2>
 
-            <div class="menu-wrap">
-              <button id="group-menu-btn" type="button" class="icon-btn" aria-label="Group options">&#8942;</button>
-              <div id="group-dropdown" class="dropdown-menu hidden">
-                <button id="menu-group-settings" type="button" class="dropdown-item">group settings</button>
-                <button id="menu-view-members" type="button" class="dropdown-item">view members</button>
-                <button id="menu-hide-advanced" type="button" class="dropdown-item hidden">Hide advanced</button>
-                <button id="menu-leave-group" type="button" class="dropdown-item danger">leave group</button>
-              </div>
-            </div>
+            <button
+              id="toggle-add-group-member-btn"
+              type="button"
+              class="add-member-icon-btn"
+              aria-label="Add user to the group"
+              title="Add user to the group"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+              </svg>
+            </button>
+          </div>
+
+          <div id="add-group-member-box" class="hidden" style="display:flex; gap:8px; margin-top:12px;">
+            <input id="group-member-username-input" type="text" class="input-control light" placeholder="Enter existing username" />
+            <button id="confirm-add-group-member-btn" type="button" class="small-btn">Add</button>
           </div>
 
           <button id="group-balance-btn" type="button" class="group-balance-btn">
             <div>
-              <div class="group-sub">Balance (tap for breakdown)</div>
-              <div id="group-user-balance-text" style="font-weight:700; margin-top:2px;">$0.00</div>
+              <div id="group-balance-small-label" class="group-balance-small-label">settled</div>
+              <div id="group-balance-large-amount" class="group-balance-large-amount">$0.00</div>
             </div>
-            <span>&#8250;</span>
+            <span style="font-size:22px; opacity:0.88;">&#8250;</span>
           </button>
-
-          <button id="toggle-add-group-member-btn" type="button" class="add-group-bar-btn" style="margin-top:12px;">
-            <span>+ Add user to the group</span>
-          </button>
-
-          <div id="add-group-member-box" class="hidden" style="display:flex; gap:8px; margin-top:10px;">
-            <input id="group-member-username-input" type="text" class="input-control light" placeholder="Enter existing username" />
-            <button id="confirm-add-group-member-btn" type="button" class="small-btn">Add</button>
-          </div>
         </div>
-
-        <div id="group-subpanel" class="card-panel hidden"></div>
-        <div id="claim-picker-panel" class="card-panel hidden"></div>
 
         <div class="section-heading left">All expenses</div>
         <div id="group-expenses-list" class="card-list"></div>
 
-        <div class="detail-actions-row">
-          <button id="group-add-expense-btn" type="button" class="submit-btn green">Add expense</button>
-          <button id="open-pay-btn" type="button" class="submit-btn">Pay</button>
+        <div class="floating-detail-actions">
+          <div class="floating-detail-actions-inner">
+            <button id="group-add-expense-btn" type="button" class="submit-btn green">Add expense</button>
+            <button id="open-pay-btn" type="button" class="submit-btn">Pay</button>
+          </div>
         </div>
       </section>
 
-      <!-- 5. GROUP EXPENSE CREATOR PAGE -->
+      <!-- 5. GROUP EXPENSE CREATOR / EDITOR PAGE -->
       <section id="view-group-expense" class="hidden">
         <div id="group-expense-builder-mount"></div>
       </section>
 
-      <!-- 6. PAY PAGE -->
-      <section id="view-pay" class="hidden">
-        <form id="pay-form" class="card-panel">
-          <h2 style="font-size:20px;">Transfer money</h2>
-
-          <div class="transfer-flow">
-            <select id="pay-from-select" class="input-control light"></select>
-            <span class="arrow-badge">-&gt;</span>
-            <select id="pay-to-select" class="input-control light"></select>
-          </div>
-
-          <div>
-            <label class="group-sub" for="pay-amount-input">Amount ($)</label>
-            <input id="pay-amount-input" type="number" step="0.01" min="0.01" class="input-control light" placeholder="0.00" required />
-          </div>
-
-          <button id="pay-submit-btn" type="submit" class="submit-btn">Record transfer</button>
-        </form>
-      </section>
-
-      <!-- 7. FRIENDS PAGE -->
+      <!-- 6. FRIENDS PAGE -->
       <section id="view-friends" class="hidden">
         <div id="add-friend-box" class="card-panel hidden">
           <div style="font-weight:700;">Add a friend</div>
@@ -1142,23 +1407,28 @@
           </form>
         </div>
 
-        <div class="section-heading left">Friends</div>
+        <div class="section-heading left">My Friends</div>
         <div id="friends-list" class="card-list"></div>
       </section>
 
-      <!-- 8. SHORTCUT ADD EXPENSE PAGE -->
+      <!-- 7. SHORTCUT ADD EXPENSE PAGE -->
       <section id="view-add-expense-tab" class="hidden">
-        <div class="segmented-tabs">
-          <button id="shortcut-tab-group" type="button" class="seg-tab active">Divide in a group</button>
-          <button id="shortcut-tab-friend" type="button" class="seg-tab">Divide between friend</button>
+        <div class="standalone-choice-grid">
+          <button id="shortcut-tab-group" type="button" class="standalone-choice-btn">Add expense to a group</button>
+          <button id="shortcut-tab-friend" type="button" class="standalone-choice-btn">Charge a friend</button>
         </div>
 
-        <div id="shortcut-group-panel">
-          <div class="card-panel">
-            <label class="group-sub" for="shortcut-group-select">Select group</label>
-            <select id="shortcut-group-select" class="input-control light"></select>
+        <div id="shortcut-group-panel" class="hidden">
+          <div id="shortcut-group-select-card" class="card-panel">
+            <div>
+              <label class="group-sub" for="shortcut-group-select">Select group</label>
+              <select id="shortcut-group-select" class="input-control light"></select>
+            </div>
           </div>
-          <div id="shortcut-group-builder-mount"></div>
+          <div id="shortcut-no-groups-msg" class="card-panel hidden">
+            <div class="group-sub">Create a group first to add a group expense.</div>
+          </div>
+          <div id="shortcut-group-builder-mount" class="hidden"></div>
         </div>
 
         <form id="shortcut-friend-panel" class="card-panel hidden">
@@ -1179,7 +1449,7 @@
         </form>
       </section>
 
-      <!-- 9. PROFILE PAGE -->
+      <!-- 8. PROFILE PAGE -->
       <section id="view-profile" class="hidden">
         <div class="card-list">
           <button id="profile-pic-box" type="button" class="profile-avatar-box">
@@ -1217,6 +1487,15 @@
         </div>
       </section>
     </main>
+
+    <!-- HALF-SCREEN BOTTOM SLIDING OVERLAY DRAWER (Balance breakdown, Group settings, View members, Pay) -->
+    <div id="bottom-sheet-backdrop" class="sheet-backdrop" aria-hidden="true"></div>
+    <aside id="bottom-sheet-drawer" class="bottom-slide-sheet" role="dialog" aria-modal="true" aria-labelledby="bottom-sheet-title">
+      <div class="bottom-slide-sheet-inner">
+        <div id="bottom-sheet-title" style="font-size:18px; font-weight:700;">Details</div>
+        <div id="bottom-sheet-body" class="sheet-scroll-body"></div>
+      </div>
+    </aside>
 
     <!-- BOTTOM NAVIGATION BAR -->
     <nav class="bottom-nav" aria-label="Main navigation">
@@ -1291,9 +1570,10 @@
       userCache: {},
       currentGroupId: null,
       currentGroupDetail: null,
-      advancedPanelShown: false,
       balanceBackTarget: "home",
       pendingDeleteFriendId: null,
+      openClaimBillId: null,
+      editingBillData: null,
     };
 
     function cacheUsername(userId, username) {
@@ -1367,6 +1647,10 @@
     const headerContent = document.getElementById("header-content");
     const loginForm = document.getElementById("login-form");
     const registerForm = document.getElementById("register-form");
+    const bottomSheetBackdrop = document.getElementById("bottom-sheet-backdrop");
+    const bottomSheetDrawer = document.getElementById("bottom-sheet-drawer");
+    const bottomSheetTitle = document.getElementById("bottom-sheet-title");
+    const bottomSheetBody = document.getElementById("bottom-sheet-body");
 
     const views = {
       home: document.getElementById("view-home"),
@@ -1375,7 +1659,6 @@
       addGroup: document.getElementById("view-add-group"),
       groupDetails: document.getElementById("view-group-details"),
       groupExpense: document.getElementById("view-group-expense"),
-      pay: document.getElementById("view-pay"),
       friends: document.getElementById("view-friends"),
       addExpenseTab: document.getElementById("view-add-expense-tab"),
       profile: document.getElementById("view-profile"),
@@ -1464,12 +1747,41 @@
       return `User #${id}`;
     }
 
+    function closeAllDropdownMenus() {
+      const groupDd = document.getElementById("group-dropdown");
+      if (groupDd) groupDd.classList.add("hidden");
+      document.querySelectorAll(".expense-dropdown").forEach((el) => el.classList.add("hidden"));
+    }
+
+    function openBottomSheet(title, bodyHtml) {
+      bottomSheetTitle.textContent = title;
+      bottomSheetBody.innerHTML = bodyHtml;
+      bottomSheetBackdrop.classList.add("open");
+      bottomSheetDrawer.classList.add("open");
+    }
+
+    function closeBottomSheet() {
+      bottomSheetBackdrop.classList.remove("open");
+      bottomSheetDrawer.classList.remove("open");
+    }
+
+    bottomSheetBackdrop.addEventListener("click", closeBottomSheet);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeBottomSheet();
+        closeAllDropdownMenus();
+      }
+    });
+
     function logoutLocal(message = "") {
       state.token = "";
       state.user = null;
       state.groups = [];
       state.userCache = {};
       state.pendingDeleteFriendId = null;
+      state.openClaimBillId = null;
+      state.editingBillData = null;
+      closeBottomSheet();
       localStorage.removeItem(TOKEN_KEY);
       localStorage.removeItem(USER_KEY);
       appShell.classList.add("hidden");
@@ -1590,6 +1902,8 @@
 
     // ---------------- NAVIGATION ----------------
     function showView(viewKey) {
+      closeBottomSheet();
+      closeAllDropdownMenus();
       Object.values(views).forEach((v) => v.classList.add("hidden"));
       views[viewKey].classList.remove("hidden");
       hideBanner(appBanner);
@@ -1601,17 +1915,224 @@
       });
     }
 
-    function setAdvancedPanelVisible(visible) {
-      state.advancedPanelShown = Boolean(visible);
-      const panel = document.getElementById("group-subpanel");
-      const hideBtn = document.getElementById("menu-hide-advanced");
-      if (state.advancedPanelShown) {
-        panel.classList.remove("hidden");
-        hideBtn.classList.remove("hidden");
-      } else {
-        panel.classList.add("hidden");
-        hideBtn.classList.add("hidden");
+    document.addEventListener("click", closeAllDropdownMenus);
+
+    // ---------------- GROUP SLIDING OVERLAY MENUS ----------------
+    function openViewMembersSheet() {
+      const members = state.currentGroupDetail?.members || [];
+      const bodyHtml = members.length
+        ? members
+            .map(
+              (m) => `
+              <div class="expense-square">
+                <div class="expense-name">${escapeHtml(m.username || m.name || `User #${m.user_id ?? m.id}`)}</div>
+              </div>
+            `
+            )
+            .join("")
+        : `<div class="group-sub">No members found.</div>`;
+      openBottomSheet(`Group members (${members.length})`, bodyHtml);
+    }
+
+    function openGroupSettingsSheet() {
+      const detail = state.currentGroupDetail;
+      if (!detail) return;
+      const curPhoto = state.groupMeta[detail.group.id]?.photo_url || detail.group.photo_url || "";
+
+      openBottomSheet(
+        "Group settings",
+        `
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div>
+              <label class="group-sub" for="edit-group-name">Group name</label>
+              <input id="edit-group-name" type="text" class="input-control light" value="${escapeHtml(detail.group.name)}" placeholder="Group name" />
+            </div>
+            <div>
+              <label class="group-sub" for="edit-group-photo">Group profile picture URL</label>
+              <input id="edit-group-photo" type="url" class="input-control light" value="${escapeHtml(curPhoto)}" placeholder="Profile picture URL" />
+            </div>
+            <button id="save-group-settings-btn" type="button" class="submit-btn green" style="height:46px; margin-top:4px;">Save changes</button>
+            <button id="delete-group-btn" type="button" class="submit-btn danger" style="height:46px; margin-top:0;">Delete group</button>
+          </div>
+        `
+      );
+
+      document.getElementById("save-group-settings-btn")?.addEventListener("click", async () => {
+        const newName = document.getElementById("edit-group-name").value.trim();
+        const newPhoto = document.getElementById("edit-group-photo").value.trim();
+        if (!newName) return;
+        state.groupMeta[detail.group.id] = { photo_url: newPhoto };
+        persistLocalStore();
+        try {
+          await apiFetch(`/groups/${detail.group.id}`, {
+            method: "PATCH",
+            body: JSON.stringify({ name: newName, photo_url: newPhoto }),
+          });
+        } catch (_) {}
+        detail.group.name = newName;
+        document.getElementById("detail-group-name").textContent = newName;
+        closeBottomSheet();
+        showBanner(appBanner, "Group settings saved.", "info");
+      });
+
+      document.getElementById("delete-group-btn")?.addEventListener("click", async () => {
+        hideBanner(appBanner);
+        if (Number(detail.userNetCents || 0) !== 0) {
+          closeBottomSheet();
+          showBanner(appBanner, "Settle all your group expenses to leave a group", "error");
+          return;
+        }
+        try {
+          await apiFetch(`/groups/${detail.group.id}`, { method: "DELETE" });
+          delete state.groupMeta[detail.group.id];
+          persistLocalStore();
+          closeBottomSheet();
+          await navigateTo("groups");
+        } catch (err) {
+          closeBottomSheet();
+          showBanner(appBanner, err.message || "Settle all your group expenses to leave a group", "error");
+        }
+      });
+    }
+
+    async function openPaySheet(prefill = null) {
+      const groupId = Number(state.currentGroupId);
+      let members = state.currentGroupDetail?.members || [];
+      if (!members.length && groupId) {
+        try {
+          const mRes = await apiFetch(`/groups/${groupId}/members`);
+          members = Array.isArray(mRes) ? mRes : (mRes?.members || []);
+        } catch (_) {}
       }
+
+      const myId = Number(state.user?.id);
+      const opts = members
+        .map((m) => {
+          const id = Number(m.user_id ?? m.id);
+          return `<option value="${id}">${escapeHtml(m.username || m.name || `User #${id}`)}</option>`;
+        })
+        .join("");
+
+      const fallbackOpt = `<option value="${myId}">${escapeHtml(state.user?.username || "You")}</option>`;
+
+      openBottomSheet(
+        "Transfer money",
+        `
+          <form id="pay-sheet-form" style="display:flex; flex-direction:column; gap:12px;">
+            <div class="transfer-flow">
+              <select id="pay-from-select" class="input-control light">${opts || fallbackOpt}</select>
+              <span class="arrow-badge">-&gt;</span>
+              <select id="pay-to-select" class="input-control light">${opts}</select>
+            </div>
+
+            <div>
+              <label class="group-sub" for="pay-amount-input">Amount ($)</label>
+              <input id="pay-amount-input" type="number" step="0.01" min="0.01" class="input-control light" placeholder="0.00" required />
+            </div>
+
+            <button id="pay-submit-btn" type="submit" class="submit-btn green" style="height:48px; margin-top:4px;">Record transfer</button>
+          </form>
+        `
+      );
+
+      const fromSel = document.getElementById("pay-from-select");
+      const toSel = document.getElementById("pay-to-select");
+      const amountInp = document.getElementById("pay-amount-input");
+
+      if (prefill) {
+        if (prefill.fromUserId) fromSel.value = String(prefill.fromUserId);
+        if (prefill.toUserId) toSel.value = String(prefill.toUserId);
+        amountInp.value = prefill.amountCents > 0 ? (prefill.amountCents / 100).toFixed(2) : "";
+      } else {
+        if (members.some((m) => Number(m.user_id ?? m.id) === myId)) fromSel.value = String(myId);
+        const other = members.find((m) => Number(m.user_id ?? m.id) !== myId);
+        if (other) toSel.value = String(other.user_id ?? other.id);
+        amountInp.value = "";
+      }
+
+      document.getElementById("pay-sheet-form")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        hideBanner(appBanner);
+        const fromUserId = Number(fromSel.value);
+        const toUserId = Number(toSel.value);
+        const amt = parseFloat(amountInp.value);
+
+        if (!fromUserId || !toUserId || fromUserId === toUserId) {
+          closeBottomSheet();
+          showBanner(appBanner, "Select two different members.", "error");
+          return;
+        }
+        if (isNaN(amt) || amt <= 0) {
+          closeBottomSheet();
+          showBanner(appBanner, "Enter a valid positive amount.", "error");
+          return;
+        }
+
+        const submitBtn = document.getElementById("pay-submit-btn");
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Recording...";
+
+        try {
+          await apiFetch("/transfers", {
+            method: "POST",
+            body: JSON.stringify({
+              group_id: groupId,
+              from_user_id: fromUserId,
+              to_user_id: toUserId,
+              amount_cents: Math.round(amt * 100),
+            }),
+          });
+          closeBottomSheet();
+          showBanner(appBanner, "Transfer recorded.", "info");
+          await loadGroupDetails(groupId);
+        } catch (err) {
+          closeBottomSheet();
+          showBanner(appBanner, err.message, "error");
+        }
+      });
+    }
+
+    function bindGroupHeaderMenu() {
+      const groupMenuBtn = document.getElementById("group-menu-btn");
+      const groupDropdown = document.getElementById("group-dropdown");
+      if (!groupMenuBtn || !groupDropdown) return;
+
+      groupMenuBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const wasHidden = groupDropdown.classList.contains("hidden");
+        closeAllDropdownMenus();
+        if (wasHidden) groupDropdown.classList.remove("hidden");
+      });
+
+      document.getElementById("menu-view-members")?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        closeAllDropdownMenus();
+        openViewMembersSheet();
+      });
+
+      document.getElementById("menu-group-settings")?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        closeAllDropdownMenus();
+        openGroupSettingsSheet();
+      });
+
+      document.getElementById("menu-leave-group")?.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        closeAllDropdownMenus();
+        hideBanner(appBanner);
+        const detail = state.currentGroupDetail;
+        if (!detail) return;
+        if (Number(detail.userNetCents || 0) !== 0) {
+          showBanner(appBanner, "Settle all your group expenses to leave a group", "error");
+          return;
+        }
+        try {
+          await apiFetch(`/groups/${detail.group.id}/members/${state.user.id}`, { method: "DELETE" });
+          await navigateTo("groups");
+        } catch (err) {
+          showBanner(appBanner, err.message || "Settle all your group expenses to leave a group", "error");
+        }
+      });
     }
 
     function renderHeader({ title, subtitle = "", backTarget = null, rightHtml = "" }) {
@@ -1641,6 +2162,8 @@
           }
         });
       }
+
+      bindGroupHeaderMenu();
     }
 
     async function navigateTo(target) {
@@ -1673,22 +2196,31 @@
       } else if (target === "groupDetails") {
         setNavActive("groups");
         showView("groupDetails");
-        setAdvancedPanelVisible(false);
-        document.getElementById("claim-picker-panel").classList.add("hidden");
-        document.getElementById("group-dropdown").classList.add("hidden");
+        state.openClaimBillId = null;
         document.getElementById("add-group-member-box").classList.add("hidden");
-        renderHeader({ title: "Group Details", backTarget: "groups" });
+        renderHeader({
+          title: "Group Details",
+          backTarget: "groups",
+          rightHtml: `
+            <div class="menu-wrap">
+              <button id="group-menu-btn" type="button" class="header-dots-btn" aria-label="Group options">&#8942;</button>
+              <div id="group-dropdown" class="dropdown-menu hidden">
+                <button id="menu-group-settings" type="button" class="dropdown-item">group settings</button>
+                <button id="menu-view-members" type="button" class="dropdown-item">view members</button>
+                <button id="menu-leave-group" type="button" class="dropdown-item danger">leave group</button>
+              </div>
+            </div>
+          `,
+        });
         await loadGroupDetails(state.currentGroupId);
       } else if (target === "groupExpense") {
         setNavActive("groups");
         showView("groupExpense");
-        renderHeader({ title: "New Expense", backTarget: "groupDetails" });
-        await renderExpenseBuilderInto("group-expense-builder-mount", state.currentGroupId, "groupDetails");
-      } else if (target === "pay") {
-        setNavActive("groups");
-        showView("pay");
-        renderHeader({ title: "Pay", backTarget: "groupDetails" });
-        await setupPayPage(state.currentGroupId);
+        const isEditing = Boolean(state.editingBillData);
+        renderHeader({ title: isEditing ? "Modify Expense" : "New Expense", backTarget: "groupDetails" });
+        const editPayload = state.editingBillData;
+        state.editingBillData = null;
+        await renderExpenseBuilderInto("group-expense-builder-mount", state.currentGroupId, "groupDetails", editPayload);
       } else if (target === "friends") {
         setNavActive("friends");
         showView("friends");
@@ -1947,16 +2479,9 @@
       );
 
       state.groups = enriched;
-      const groupTotalCents = enriched.reduce((sum, g) => sum + g.net_cents, 0);
-      const directTotalCents = getFriendsForCurrentUser().reduce((sum, f) => sum + Number(f.net_cents || 0), 0);
-      const totalCents = groupTotalCents + directTotalCents;
-
-      document.getElementById("total-balance-value").textContent = formatMoney(Math.abs(totalCents));
-      document.getElementById("total-balance-pill").textContent =
-        totalCents > 0 ? "You are owed" : totalCents < 0 ? "You owe" : "Settled";
 
       if (!enriched.length) {
-        listEl.innerHTML = `<div class="group-sub" style="text-align:center; padding:18px;">No groups yet. Tap "+ Add Group" to create one.</div>`;
+        listEl.innerHTML = `<div class="group-sub" style="text-align:center; padding:18px;">No groups yet. Tap "+" in the top right to create one.</div>`;
         return;
       }
 
@@ -1988,12 +2513,6 @@
         });
       });
     }
-
-    document.getElementById("total-balance-btn").addEventListener("click", () => {
-      state.balanceBackTarget = "groups";
-      navigateTo("totalBalance");
-    });
-    document.getElementById("open-add-group-btn").addEventListener("click", () => navigateTo("addGroup"));
 
     async function loadTotalBalanceBreakdown() {
       const container = document.getElementById("total-balance-breakdown-list");
@@ -2100,7 +2619,11 @@
 
     // ---------------- GROUP DETAILS, PER-BILL ACCURATE SHARE & EXCLUDED LOGIC ----------------
     document.getElementById("toggle-add-group-member-btn").addEventListener("click", () => {
-      document.getElementById("add-group-member-box").classList.toggle("hidden");
+      const box = document.getElementById("add-group-member-box");
+      box.classList.toggle("hidden");
+      if (!box.classList.contains("hidden")) {
+        document.getElementById("group-member-username-input").focus();
+      }
     });
 
     document.getElementById("confirm-add-group-member-btn").addEventListener("click", async () => {
@@ -2259,10 +2782,24 @@
       state.currentGroupDetail = { group: groupObj, members, bills, userNetCents };
       document.getElementById("detail-group-name").textContent = groupObj.name;
 
-      const balEl = document.getElementById("group-user-balance-text");
-      if (userNetCents > 0) balEl.innerHTML = `<span class="amt-pos">You are owed ${formatMoney(userNetCents)}</span>`;
-      else if (userNetCents < 0) balEl.innerHTML = `<span class="amt-neg">You owe ${formatMoney(Math.abs(userNetCents))}</span>`;
-      else balEl.innerHTML = `<span>Settled ($0.00)</span>`;
+      // Update green/red balance hero button
+      const balBtn = document.getElementById("group-balance-btn");
+      const balSmallEl = document.getElementById("group-balance-small-label");
+      const balLargeEl = document.getElementById("group-balance-large-amount");
+      balBtn.classList.remove("positive", "negative");
+
+      if (userNetCents > 0) {
+        balBtn.classList.add("positive");
+        balSmallEl.textContent = "you are owed";
+        balLargeEl.textContent = formatMoney(userNetCents);
+      } else if (userNetCents < 0) {
+        balBtn.classList.add("negative");
+        balSmallEl.textContent = "you owe";
+        balLargeEl.textContent = formatMoney(Math.abs(userNetCents));
+      } else {
+        balSmallEl.textContent = "settled";
+        balLargeEl.textContent = "$0.00";
+      }
 
       const expList = document.getElementById("group-expenses-list");
       if (!bills.length) {
@@ -2279,11 +2816,20 @@
         })
       );
 
+      // Resolve all payer usernames
+      const payerIds = new Set();
+      for (const { bill, details } of detailedBills) {
+        const pid = Number(bill.payer_id ?? details?.bill?.payer_id ?? 0);
+        if (pid) payerIds.add(pid);
+      }
+      await Promise.all(Array.from(payerIds).map((pid) => resolveUsernameById(pid)));
+
       expList.innerHTML = detailedBills
         .map(({ bill, details }) => {
           const bid = Number(bill.id ?? bill.bill_id);
           const label = bill.note || bill.title || `Expense #${bid}`;
-          const totalCents = Number(bill.total_cents ?? details?.bill?.total_cents ?? 0);
+          const payerId = Number(bill.payer_id ?? details?.bill?.payer_id ?? 0);
+          const payerName = payerId ? (state.userCache[payerId] || `User #${payerId}`) : "Unknown";
           const modeStr = String(bill.split_mode ?? details?.bill?.split_mode ?? "").toLowerCase();
           const hasItems = (details?.items && details.items.length > 0) || modeStr === "claim";
 
@@ -2296,20 +2842,139 @@
           }
 
           return `
-            <button type="button" class="expense-square ${hasItems ? "clickable" : ""}" data-bill-id="${bid}" data-has-items="${hasItems ? "1" : "0"}">
-              <div>
-                <div class="expense-name">${escapeHtml(label)}</div>
-                <div class="expense-payer">${escapeHtml(impact.roleNote)} &middot; Total ${formatMoney(totalCents)}${hasItems ? " &middot; Tap to claim items" : ""}</div>
+            <div class="expense-item-wrap" data-wrap-bill-id="${bid}">
+              <div
+                class="expense-square ${hasItems ? "clickable claim-tile" : ""}"
+                data-bill-id="${bid}"
+                data-has-items="${hasItems ? "1" : "0"}"
+              >
+                <div class="expense-left">
+                  <div class="expense-emoji" aria-hidden="true">&#128220;</div>
+                  <div style="min-width:0; flex:1;">
+                    <div class="expense-name">${escapeHtml(label)}</div>
+                    <div class="expense-payer">
+                      <span>Paid by ${escapeHtml(payerName)}</span>
+                      ${hasItems ? `<span class="grey-dot" aria-hidden="true"></span><span>Tap to claim items</span>` : ""}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="expense-right">
+                  <div class="expense-amt">${amtDisplay}</div>
+
+                  <div class="menu-wrap">
+                    <button type="button" class="expense-dots-btn" data-bill-id="${bid}" aria-label="Expense options">&#8942;</button>
+                    <div id="expense-dropdown-${bid}" class="dropdown-menu expense-dropdown hidden">
+                      <button type="button" class="dropdown-item edit-expense-menu-btn" data-bill-id="${bid}">Modify expense</button>
+                      <button type="button" class="dropdown-item danger delete-expense-menu-btn" data-bill-id="${bid}">Delete expense</button>
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div class="expense-amt">${amtDisplay}</div>
-            </button>
+
+              <div id="inline-delete-bill-${bid}" class="inline-delete-panel hidden">
+                <div style="font-size:14px; font-weight:600; color:#991b1b;">Delete "${escapeHtml(label)}"?</div>
+                <div class="confirm-actions-row">
+                  <button type="button" class="submit-btn danger confirm-delete-bill-btn" data-bill-id="${bid}" style="height:38px; margin-top:0; font-size:14px;">Yes</button>
+                  <button type="button" class="submit-btn secondary cancel-delete-bill-btn" data-bill-id="${bid}" style="height:38px; margin-top:0; font-size:14px;">No</button>
+                </div>
+              </div>
+
+              ${hasItems ? `<div id="inline-claim-panel-${bid}" class="inline-claim-panel hidden"></div>` : ""}
+            </div>
           `;
         })
         .join("");
 
+      // Per-expense 3-dots menu buttons
+      expList.querySelectorAll(".expense-dots-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const bid = Number(btn.dataset.billId);
+          const menu = document.getElementById(`expense-dropdown-${bid}`);
+          if (!menu) return;
+          const wasHidden = menu.classList.contains("hidden");
+          closeAllDropdownMenus();
+          if (wasHidden) menu.classList.remove("hidden");
+        });
+      });
+
+      // Modify expense menu action
+      expList.querySelectorAll(".edit-expense-menu-btn").forEach((btn) => {
+        btn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          closeAllDropdownMenus();
+          const bid = Number(btn.dataset.billId);
+          let freshDetails = null;
+          try {
+            freshDetails = await apiFetch(`/bills/${bid}`);
+          } catch (_) {}
+          const found = detailedBills.find((x) => Number(x.bill.id ?? x.bill.bill_id) === bid);
+          state.editingBillData = {
+            billId: bid,
+            bill: freshDetails?.bill || found?.bill || {},
+            details: freshDetails || found?.details || {},
+          };
+          await navigateTo("groupExpense");
+        });
+      });
+
+      // Delete expense menu action
+      expList.querySelectorAll(".delete-expense-menu-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          closeAllDropdownMenus();
+          const bid = Number(btn.dataset.billId);
+          const box = document.getElementById(`inline-delete-bill-${bid}`);
+          if (box) box.classList.toggle("hidden");
+        });
+      });
+
+      expList.querySelectorAll(".cancel-delete-bill-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const bid = Number(btn.dataset.billId);
+          const box = document.getElementById(`inline-delete-bill-${bid}`);
+          if (box) box.classList.add("hidden");
+        });
+      });
+
+      expList.querySelectorAll(".confirm-delete-bill-btn").forEach((btn) => {
+        btn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          hideBanner(appBanner);
+          const bid = Number(btn.dataset.billId);
+          btn.disabled = true;
+          btn.textContent = "Deleting...";
+          try {
+            await apiFetch(`/bills/${bid}`, { method: "DELETE" });
+            showBanner(appBanner, "Expense deleted.", "info");
+            await loadGroupDetails(state.currentGroupId);
+          } catch (err) {
+            btn.disabled = false;
+            btn.textContent = "Yes";
+            showBanner(appBanner, err.message, "error");
+          }
+        });
+      });
+
+      // Claim-split tile click opens inline claim drawer directly beneath that expense
       expList.querySelectorAll(".expense-square.clickable").forEach((el) => {
-        el.addEventListener("click", async () => {
+        el.addEventListener("click", async (e) => {
+          if (e.target.closest(".menu-wrap")) return;
           const bid = Number(el.dataset.billId);
+          const targetPanel = document.getElementById(`inline-claim-panel-${bid}`);
+
+          if (state.openClaimBillId === bid && targetPanel && !targetPanel.classList.contains("hidden")) {
+            targetPanel.classList.add("hidden");
+            el.classList.remove("expanded");
+            state.openClaimBillId = null;
+            return;
+          }
+
+          expList.querySelectorAll(".inline-claim-panel").forEach((p) => p.classList.add("hidden"));
+          expList.querySelectorAll(".expense-square.claim-tile").forEach((tile) => tile.classList.remove("expanded"));
+
           let freshDetails = null;
           try {
             freshDetails = await apiFetch(`/bills/${bid}`);
@@ -2318,13 +2983,13 @@
             return;
           }
           const found = detailedBills.find((x) => Number(x.bill.id ?? x.bill.bill_id) === bid);
-          openClaimPicker(bid, freshDetails?.bill || found?.bill, freshDetails);
+          openInlineClaimPicker(bid, el, targetPanel, freshDetails?.bill || found?.bill, freshDetails);
         });
       });
     }
 
-    function openClaimPicker(billId, bill, details) {
-      const panel = document.getElementById("claim-picker-panel");
+    function openInlineClaimPicker(billId, tileBtn, panel, bill, details) {
+      if (!panel) return;
       const uid = Number(state.user?.id);
       const members = state.currentGroupDetail?.members || [];
       const memberNameById = new Map(
@@ -2343,20 +3008,23 @@
           }))
         : [];
 
+      state.openClaimBillId = billId;
+      tileBtn.classList.add("expanded");
+      panel.classList.remove("hidden");
+
       if (!items.length) {
-        panel.classList.remove("hidden");
-        panel.innerHTML = `<div style="font-weight:700;">${escapeHtml(bill?.note || `Expense #${billId}`)}</div><div class="group-sub">No itemized list stored for this bill.</div>`;
+        panel.innerHTML = `<div class="group-sub">No itemized list stored for this bill.</div>`;
+        panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
         return;
       }
 
-      panel.classList.remove("hidden");
       panel.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <div style="font-weight:700;">Claim items: ${escapeHtml(bill?.note || `Expense #${billId}`)}</div>
-          <button id="close-claim-picker" type="button" class="small-btn">Close</button>
+          <div style="font-weight:700;">Select items to claim</div>
+          <button type="button" class="small-btn close-inline-claim-btn">Close</button>
         </div>
         <div class="group-sub">Each item's price is divided evenly among everyone who claims it.</div>
-        <div id="claim-items-rows">
+        <div>
           ${items.map((it) => {
             const checked = it.claimants.includes(uid);
             const splitCount = Math.max(1, it.claimants.length);
@@ -2378,13 +3046,20 @@
             `;
           }).join("")}
         </div>
-        <button id="save-claims-btn" type="button" class="submit-btn green" style="height:44px; margin-top:4px;">Save my claimed items</button>
+        <button type="button" class="submit-btn green save-inline-claims-btn" style="height:44px; margin-top:4px;">Save my claimed items</button>
       `;
 
-      document.getElementById("close-claim-picker").addEventListener("click", () => panel.classList.add("hidden"));
-      document.getElementById("save-claims-btn").addEventListener("click", async () => {
+      panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+      panel.querySelector(".close-inline-claim-btn").addEventListener("click", () => {
+        panel.classList.add("hidden");
+        tileBtn.classList.remove("expanded");
+        state.openClaimBillId = null;
+      });
+
+      panel.querySelector(".save-inline-claims-btn").addEventListener("click", async (e) => {
         hideBanner(appBanner);
-        const saveBtn = document.getElementById("save-claims-btn");
+        const saveBtn = e.currentTarget;
         saveBtn.disabled = true;
         saveBtn.textContent = "Saving...";
 
@@ -2400,7 +3075,7 @@
             }),
           });
 
-          panel.classList.add("hidden");
+          state.openClaimBillId = null;
           showBanner(appBanner, "Updated claimed items.", "info");
           await loadGroupDetails(state.currentGroupId);
         } catch (err) {
@@ -2412,10 +3087,12 @@
       });
     }
 
+    // Open Half-Screen Bottom Sliding Sheet on Group Balance Button Click
     document.getElementById("group-balance-btn").addEventListener("click", async () => {
-      const panel = document.getElementById("group-subpanel");
       const detail = state.currentGroupDetail;
       if (!detail) return;
+      openBottomSheet("Balance breakdown", `<div class="group-sub">Loading breakdown...</div>`);
+
       const myId = Number(state.user?.id);
       const lines = await Promise.all(
         detail.members
@@ -2428,109 +3105,74 @@
               const p = await apiFetch(`/balances/pair?group_id=${detail.group.id}&user_id=${myId}&other_user_id=${otherId}`);
               net = Number(p?.net_cents ?? 0);
             } catch (_) {}
-            return { name, net };
+            return { userId: otherId, name, net };
           })
       );
-      setAdvancedPanelVisible(true);
-      panel.innerHTML = `
-        <div style="font-weight:700;">Member balance breakdown</div>
-        ${lines.length
-          ? lines.map((l) =>
-              l.net > 0 ? `<div class="group-sub">${escapeHtml(l.name)} owes you <span class="amt-pos">${formatMoney(l.net)}</span></div>`
-              : l.net < 0 ? `<div class="group-sub">You owe ${escapeHtml(l.name)} <span class="amt-neg">${formatMoney(Math.abs(l.net))}</span></div>`
-              : `<div class="group-sub">${escapeHtml(l.name)}: Settled</div>`
-            ).join("")
-          : `<div class="group-sub">No other members in this group.</div>`}
-      `;
-    });
 
-    const groupMenuBtn = document.getElementById("group-menu-btn");
-    const groupDropdown = document.getElementById("group-dropdown");
-    groupMenuBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      groupDropdown.classList.toggle("hidden");
-    });
-    document.addEventListener("click", () => groupDropdown.classList.add("hidden"));
-
-    document.getElementById("menu-view-members").addEventListener("click", () => {
-      const panel = document.getElementById("group-subpanel");
-      const members = state.currentGroupDetail?.members || [];
-      setAdvancedPanelVisible(true);
-      panel.innerHTML = `
-        <div style="font-weight:700;">Group members (${members.length})</div>
-        ${members.map((m) => `<div class="group-sub" style="padding:6px 0; border-bottom:1px solid var(--border);">${escapeHtml(m.username || m.name || `User #${m.user_id ?? m.id}`)}</div>`).join("")}
-      `;
-    });
-
-    document.getElementById("menu-group-settings").addEventListener("click", () => {
-      const panel = document.getElementById("group-subpanel");
-      const detail = state.currentGroupDetail;
-      if (!detail) return;
-      const curPhoto = state.groupMeta[detail.group.id]?.photo_url || detail.group.photo_url || "";
-      setAdvancedPanelVisible(true);
-      panel.innerHTML = `
-        <div style="font-weight:700;">Group settings</div>
-        <input id="edit-group-name" type="text" class="input-control light" value="${escapeHtml(detail.group.name)}" placeholder="Group name" />
-        <input id="edit-group-photo" type="url" class="input-control light" value="${escapeHtml(curPhoto)}" placeholder="Profile picture URL" />
-        <button id="save-group-settings-btn" type="button" class="submit-btn" style="height:44px; margin-top:0;">Save changes</button>
-        <button id="delete-group-btn" type="button" class="submit-btn danger" style="height:44px; margin-top:0;">Delete group</button>
-      `;
-
-      document.getElementById("save-group-settings-btn").addEventListener("click", async () => {
-        const newName = document.getElementById("edit-group-name").value.trim();
-        const newPhoto = document.getElementById("edit-group-photo").value.trim();
-        if (!newName) return;
-        state.groupMeta[detail.group.id] = { photo_url: newPhoto };
-        persistLocalStore();
-        try {
-          await apiFetch(`/groups/${detail.group.id}`, { method: "PATCH", body: JSON.stringify({ name: newName, photo_url: newPhoto }) });
-        } catch (_) {}
-        detail.group.name = newName;
-        document.getElementById("detail-group-name").textContent = newName;
-        showBanner(appBanner, "Group settings saved.", "info");
-      });
-
-      document.getElementById("delete-group-btn").addEventListener("click", async () => {
-        hideBanner(appBanner);
-        if (Number(detail.userNetCents || 0) !== 0) {
-          showBanner(appBanner, "Settle all your group expenses to leave a group", "error");
-          return;
-        }
-        try {
-          await apiFetch(`/groups/${detail.group.id}`, { method: "DELETE" });
-          delete state.groupMeta[detail.group.id];
-          persistLocalStore();
-          await navigateTo("groups");
-        } catch (err) {
-          showBanner(appBanner, err.message || "Settle all your group expenses to leave a group", "error");
-        }
-      });
-    });
-
-    document.getElementById("menu-hide-advanced").addEventListener("click", () => {
-      setAdvancedPanelVisible(false);
-    });
-
-    document.getElementById("menu-leave-group").addEventListener("click", async () => {
-      hideBanner(appBanner);
-      const detail = state.currentGroupDetail;
-      if (!detail) return;
-      if (Number(detail.userNetCents || 0) !== 0) {
-        showBanner(appBanner, "Settle all your group expenses to leave a group", "error");
+      if (!lines.length) {
+        bottomSheetBody.innerHTML = `<div class="group-sub" style="padding:12px 0;">No other members in this group.</div>`;
         return;
       }
-      try {
-        await apiFetch(`/groups/${detail.group.id}/members/${state.user.id}`, { method: "DELETE" });
-        await navigateTo("groups");
-      } catch (err) {
-        showBanner(appBanner, err.message || "Settle all your group expenses to leave a group", "error");
-      }
+
+      bottomSheetBody.innerHTML = lines
+        .map((l) => {
+          if (l.net > 0) {
+            return `
+              <div class="expense-square">
+                <div class="expense-name">${escapeHtml(l.name)}</div>
+                <div class="expense-amt"><span class="amt-pos">Owes you ${formatMoney(l.net)}</span></div>
+              </div>
+            `;
+          }
+          if (l.net < 0) {
+            const owedCents = Math.abs(l.net);
+            return `
+              <div class="expense-square">
+                <div>
+                  <div class="expense-name">${escapeHtml(l.name)}</div>
+                  <div class="expense-payer"><span class="amt-neg">You owe ${formatMoney(owedCents)}</span></div>
+                </div>
+                <button
+                  type="button"
+                  class="sheet-pay-btn breakdown-pay-btn"
+                  data-user-id="${l.userId}"
+                  data-amount-cents="${owedCents}"
+                >Pay</button>
+              </div>
+            `;
+          }
+          return `
+            <div class="expense-square">
+              <div class="expense-name">${escapeHtml(l.name)}</div>
+              <div class="expense-amt"><span class="group-sub">Settled</span></div>
+            </div>
+          `;
+        })
+        .join("");
+
+      bottomSheetBody.querySelectorAll(".breakdown-pay-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const toUserId = Number(btn.dataset.userId);
+          const amountCents = Number(btn.dataset.amountCents);
+          await openPaySheet({
+            fromUserId: myId,
+            toUserId,
+            amountCents,
+          });
+        });
+      });
     });
 
-    document.getElementById("group-add-expense-btn").addEventListener("click", () => navigateTo("groupExpense"));
-    document.getElementById("open-pay-btn").addEventListener("click", () => navigateTo("pay"));
+    document.getElementById("group-add-expense-btn").addEventListener("click", () => {
+      state.editingBillData = null;
+      navigateTo("groupExpense");
+    });
 
-    // ---------------- REUSABLE GROUP EXPENSE BUILDER ----------------
+    document.getElementById("open-pay-btn").addEventListener("click", async () => {
+      await openPaySheet(null);
+    });
+
+    // ---------------- REUSABLE GROUP EXPENSE BUILDER / EDITOR ----------------
     const SPLIT_MODE_COPY = {
       equal: {
         title: "Everyone pays the same",
@@ -2546,11 +3188,14 @@
       },
     };
 
-    async function renderExpenseBuilderInto(mountId, groupId, afterSubmitTarget) {
+    async function renderExpenseBuilderInto(mountId, groupId, afterSubmitTarget, editBillData = null, options = {}) {
       const mount = document.getElementById(mountId);
+      const { preservedDraft = null } = options;
+
+      const activeGroupId = Number(groupId);
       let members = [];
       try {
-        const mRes = await apiFetch(`/groups/${groupId}/members`);
+        const mRes = await apiFetch(`/groups/${activeGroupId}/members`);
         members = Array.isArray(mRes) ? mRes : (mRes?.members || []);
       } catch (_) {}
       if (!members.length && state.user) {
@@ -2558,43 +3203,108 @@
       }
 
       const uid = Number(state.user?.id);
-      let mode = "equal";
-      let items = [{ name: "", price: "", claimedByMe: false }];
+      const isEdit = Boolean(editBillData && editBillData.billId);
+      const existingBill = editBillData?.bill || {};
+      const existingDetails = editBillData?.details || {};
+
+      let mode = preservedDraft?.mode || "equal";
+      let items = preservedDraft?.items
+        ? preservedDraft.items.map((it) => ({ ...it }))
+        : [{ name: "", price: "", existingClaimants: [] }];
+      let initialName = preservedDraft?.name ?? "";
+      let initialAmount = preservedDraft?.amount ?? "";
+      let defaultPayerId = isEdit ? Number(existingBill.payer_id || uid) : uid;
+      if (preservedDraft?.payerId && members.some((m) => Number(m.user_id ?? m.id) === Number(preservedDraft.payerId))) {
+        defaultPayerId = Number(preservedDraft.payerId);
+      }
+
+      const includedSet = new Set(members.map((m) => Number(m.user_id ?? m.id)));
+      const shareMap = new Map();
+
+      if (isEdit && !preservedDraft) {
+        initialName = existingBill.note || existingBill.title || "";
+        const totalCents = Number(existingBill.total_cents ?? existingDetails?.bill?.total_cents ?? 0);
+        if (totalCents > 0) initialAmount = (totalCents / 100).toFixed(2);
+
+        const rawMode = String(existingBill.split_mode ?? existingDetails?.bill?.split_mode ?? "").toLowerCase();
+        if (rawMode === "percent" || (Array.isArray(existingDetails.shares) && existingDetails.shares.length)) {
+          mode = "uneven";
+          for (const s of (existingDetails.shares || [])) {
+            shareMap.set(Number(s.user_id), Number(s.bps ?? s.share_bps ?? 0));
+          }
+        } else if (rawMode === "claim" || (Array.isArray(existingDetails.items) && existingDetails.items.length)) {
+          mode = "claim";
+          if (Array.isArray(existingDetails.items) && existingDetails.items.length) {
+            items = existingDetails.items.map((it) => ({
+              name: it.name || "",
+              price: (Number(it.price_cents || 0) / 100).toFixed(2),
+              existingClaimants: Array.isArray(it.claimant_user_ids) ? it.claimant_user_ids.map(Number) : [],
+            }));
+          }
+        } else {
+          mode = "equal";
+          const parts = Array.isArray(existingDetails.participant_user_ids)
+            ? existingDetails.participant_user_ids.map(Number)
+            : Array.isArray(existingBill.participant_user_ids)
+            ? existingBill.participant_user_ids.map(Number)
+            : null;
+          if (parts && parts.length) {
+            includedSet.clear();
+            parts.forEach((pid) => includedSet.add(pid));
+          }
+        }
+      }
+
+      const initialCopy = SPLIT_MODE_COPY[mode] || SPLIT_MODE_COPY.equal;
+      const payerOptionsHtml = members
+        .map((m) => {
+          const mid = Number(m.user_id ?? m.id);
+          const mname = m.username || m.name || `User #${mid}`;
+          const label = mid === uid ? `${mname} (You)` : mname;
+          return `<option value="${mid}" ${mid === defaultPayerId ? "selected" : ""}>${escapeHtml(label)}</option>`;
+        })
+        .join("");
 
       mount.innerHTML = `
         <div class="card-panel">
           <h2 style="font-size:20px;">How should we split it?</h2>
 
           <div class="segmented-tabs three">
-            <button type="button" class="seg-tab active" data-mode="equal">Split evenly</button>
-            <button type="button" class="seg-tab" data-mode="uneven">Uneven split</button>
-            <button type="button" class="seg-tab" data-mode="claim">Claim items</button>
+            <button type="button" class="seg-tab ${mode === "equal" ? "active" : ""}" data-mode="equal">Split evenly</button>
+            <button type="button" class="seg-tab ${mode === "uneven" ? "active" : ""}" data-mode="uneven">Uneven split</button>
+            <button type="button" class="seg-tab ${mode === "claim" ? "active" : ""}" data-mode="claim">Claim items</button>
           </div>
 
           <div class="split-banner-box">
-            <div class="split-copy-title" style="font-weight:700;">${escapeHtml(SPLIT_MODE_COPY.equal.title)}</div>
-            <div class="group-sub split-copy-sub">${escapeHtml(SPLIT_MODE_COPY.equal.subtitle)}</div>
+            <div class="split-copy-title" style="font-weight:700;">${escapeHtml(initialCopy.title)}</div>
+            <div class="group-sub split-copy-sub">${escapeHtml(initialCopy.subtitle)}</div>
           </div>
 
           <div>
             <label class="group-sub">Expense name</label>
-            <input type="text" class="input-control light exp-name-input" placeholder="Dinner, Taxi, ..." required />
+            <input type="text" class="input-control light exp-name-input" placeholder="Dinner, Taxi, ..." value="${escapeHtml(initialName)}" required />
           </div>
 
-          <div id="exp-total-wrap">
+          <div id="exp-total-wrap" class="${mode === "claim" ? "hidden" : ""}">
             <label class="group-sub">Amount ($)</label>
-            <input type="number" step="0.01" min="0.01" class="input-control light exp-amount-input" placeholder="0.00" />
+            <input type="number" step="0.01" min="0.01" class="input-control light exp-amount-input" placeholder="0.00" value="${escapeHtml(initialAmount)}" />
           </div>
 
-          <div class="mode-section" data-section="equal">
+          <div>
+            <label class="group-sub">Paid by</label>
+            <select class="input-control light exp-payer-select">${payerOptionsHtml}</select>
+          </div>
+
+          <div class="mode-section ${mode === "equal" ? "" : "hidden"}" data-section="equal">
             <div class="group-sub" style="margin-bottom:6px;">Included members (uncheck to exclude from bill):</div>
             ${members.map((m) => {
               const mid = Number(m.user_id ?? m.id);
               const mname = m.username || m.name || `User #${mid}`;
+              const isChecked = includedSet.has(mid);
               return `
                 <div class="member-row">
                   <label class="member-check-label">
-                    <input type="checkbox" class="even-include-cb" data-uid="${mid}" checked />
+                    <input type="checkbox" class="even-include-cb" data-uid="${mid}" ${isChecked ? "checked" : ""} />
                     <span>${escapeHtml(mname)}</span>
                   </label>
                 </div>
@@ -2602,27 +3312,29 @@
             }).join("")}
           </div>
 
-          <div class="mode-section hidden" data-section="uneven">
+          <div class="mode-section ${mode === "uneven" ? "" : "hidden"}" data-section="uneven">
             <div class="group-sub" style="margin-bottom:6px;">Shares per member (normalized to 10,000 bps / 100%):</div>
             ${members.map((m) => {
               const mid = Number(m.user_id ?? m.id);
               const mname = m.username || m.name || `User #${mid}`;
+              const val = shareMap.has(mid) ? shareMap.get(mid) : 1;
               return `
                 <div class="member-row">
                   <span>${escapeHtml(mname)}</span>
-                  <input type="number" min="0" step="1" class="share-input uneven-share-input" data-uid="${mid}" value="1" />
+                  <input type="number" min="0" step="1" class="share-input uneven-share-input" data-uid="${mid}" value="${val}" />
                 </div>
               `;
             }).join("")}
           </div>
 
-          <div class="mode-section hidden" data-section="claim">
-            <div class="group-sub" style="margin-bottom:6px;">Add items and prices (check "Mine" if you claim it now, or members can claim later):</div>
+          <div class="mode-section ${mode === "claim" ? "" : "hidden"}" data-section="claim">
+            <hr class="section-divider-line" />
+            <div class="group-sub" style="margin-bottom:8px;">Add items for your receipt and their prices</div>
             <div class="claim-items-container" style="display:flex; flex-direction:column; gap:8px;"></div>
             <button type="button" class="small-btn add-claim-item-btn" style="margin-top:8px;">+ Add item</button>
           </div>
 
-          <button type="button" class="submit-btn green confirm-add-expense-btn">Confirm and Add expense</button>
+          <button type="button" class="submit-btn green confirm-add-expense-btn">${isEdit ? "Save expense changes" : "Confirm and Add expense"}</button>
         </div>
       `;
 
@@ -2638,17 +3350,12 @@
           <div class="item-row-box">
             <input type="text" class="input-control light item-name" placeholder="Item name" value="${escapeHtml(it.name)}" style="flex:2;" />
             <input type="number" step="0.01" min="0.01" class="input-control light item-price" placeholder="Price ($)" value="${escapeHtml(it.price)}" style="flex:1;" />
-            <label class="member-check-label" style="font-size:13px; white-space:nowrap;">
-              <input type="checkbox" class="item-mine-cb" ${it.claimedByMe ? "checked" : ""} />
-              <span>Mine</span>
-            </label>
             ${items.length > 1 ? `<button type="button" class="small-btn remove-item-btn" data-idx="${i}">X</button>` : ""}
           </div>
         `).join("");
 
         itemsContainer.querySelectorAll(".item-name").forEach((inp, i) => inp.addEventListener("input", () => { items[i].name = inp.value; }));
         itemsContainer.querySelectorAll(".item-price").forEach((inp, i) => inp.addEventListener("input", () => { items[i].price = inp.value; }));
-        itemsContainer.querySelectorAll(".item-mine-cb").forEach((cb, i) => cb.addEventListener("change", () => { items[i].claimedByMe = cb.checked; }));
         itemsContainer.querySelectorAll(".remove-item-btn").forEach((btn) => {
           btn.addEventListener("click", () => {
             items.splice(Number(btn.dataset.idx), 1);
@@ -2659,7 +3366,7 @@
       renderClaimInputs();
 
       mount.querySelector(".add-claim-item-btn").addEventListener("click", () => {
-        items.push({ name: "", price: "", claimedByMe: false });
+        items.push({ name: "", price: "", existingClaimants: [] });
         renderClaimInputs();
       });
 
@@ -2678,10 +3385,14 @@
       mount.querySelector(".confirm-add-expense-btn").addEventListener("click", async () => {
         hideBanner(appBanner);
         const note = mount.querySelector(".exp-name-input").value.trim() || "Expense";
+        const effectivePayerId = Number(mount.querySelector(".exp-payer-select")?.value) || uid;
         const btn = mount.querySelector(".confirm-add-expense-btn");
         btn.disabled = true;
 
         try {
+          let endpoint = "/bills/equal";
+          let payload = null;
+
           if (mode === "equal") {
             const amt = parseFloat(mount.querySelector(".exp-amount-input").value);
             if (isNaN(amt) || amt <= 0) throw new Error("Enter a valid positive amount.");
@@ -2690,16 +3401,14 @@
               .map((cb) => Number(cb.dataset.uid));
             if (!included.length) throw new Error("Select at least one member to include.");
 
-            await apiFetch("/bills/equal", {
-              method: "POST",
-              body: JSON.stringify({
-                group_id: Number(groupId),
-                payer_id: uid,
-                total_cents: Math.round(amt * 100),
-                participant_user_ids: included,
-                note,
-              }),
-            });
+            endpoint = "/bills/equal";
+            payload = {
+              group_id: activeGroupId,
+              payer_id: effectivePayerId,
+              total_cents: Math.round(amt * 100),
+              participant_user_ids: included,
+              note,
+            };
           } else if (mode === "uneven") {
             const amt = parseFloat(mount.querySelector(".exp-amount-input").value);
             if (isNaN(amt) || amt <= 0) throw new Error("Enter a valid positive amount.");
@@ -2720,39 +3429,56 @@
               return { user_id: s.user_id, bps, share_bps: bps };
             });
 
-            await apiFetch("/bills/percent", {
-              method: "POST",
-              body: JSON.stringify({
-                group_id: Number(groupId),
-                payer_id: uid,
-                total_cents: Math.round(amt * 100),
-                shares,
-                note,
-              }),
-            });
+            endpoint = "/bills/percent";
+            payload = {
+              group_id: activeGroupId,
+              payer_id: effectivePayerId,
+              total_cents: Math.round(amt * 100),
+              shares,
+              note,
+            };
           } else if (mode === "claim") {
             const parsedItems = items
               .map((it) => ({
                 name: it.name.trim() || "Item",
                 price_cents: Math.round((parseFloat(it.price) || 0) * 100),
-                claimant_user_ids: it.claimedByMe ? [uid] : [],
+                claimant_user_ids: isEdit && Array.isArray(it.existingClaimants) ? it.existingClaimants : [],
               }))
               .filter((it) => it.price_cents > 0);
             if (!parsedItems.length) throw new Error("Add at least one item with a valid price.");
             const totalCents = parsedItems.reduce((a, b) => a + b.price_cents, 0);
 
-            await apiFetch("/bills/claim", {
+            endpoint = "/bills/claim";
+            payload = {
+              group_id: activeGroupId,
+              payer_id: effectivePayerId,
+              total_cents: totalCents,
+              items: parsedItems,
+              note,
+            };
+          }
+
+          if (isEdit) {
+            try {
+              await apiFetch(`/bills/${editBillData.billId}`, {
+                method: "PATCH",
+                body: JSON.stringify({ ...payload, split_mode: mode === "uneven" ? "percent" : mode }),
+              });
+            } catch (_) {
+              await apiFetch(`/bills/${editBillData.billId}`, { method: "DELETE" });
+              await apiFetch(endpoint, {
+                method: "POST",
+                body: JSON.stringify(payload),
+              });
+            }
+          } else {
+            await apiFetch(endpoint, {
               method: "POST",
-              body: JSON.stringify({
-                group_id: Number(groupId),
-                payer_id: uid,
-                total_cents: totalCents,
-                items: parsedItems,
-                note,
-              }),
+              body: JSON.stringify(payload),
             });
           }
 
+          state.currentGroupId = activeGroupId;
           await navigateTo(afterSubmitTarget);
         } catch (err) {
           showBanner(appBanner, err.message, "error");
@@ -2761,62 +3487,6 @@
         }
       });
     }
-
-    // ---------------- PAY PAGE ----------------
-    async function setupPayPage(groupId) {
-      let members = state.currentGroupDetail?.members || [];
-      if (!members.length && groupId) {
-        try {
-          const mRes = await apiFetch(`/groups/${groupId}/members`);
-          members = Array.isArray(mRes) ? mRes : (mRes?.members || []);
-        } catch (_) {}
-      }
-      const fromSel = document.getElementById("pay-from-select");
-      const toSel = document.getElementById("pay-to-select");
-      const myId = Number(state.user?.id);
-
-      const opts = members.map((m) => {
-        const id = Number(m.user_id ?? m.id);
-        return `<option value="${id}">${escapeHtml(m.username || m.name || `User #${id}`)}</option>`;
-      }).join("");
-
-      fromSel.innerHTML = opts || `<option value="${myId}">${escapeHtml(state.user?.username || "You")}</option>`;
-      toSel.innerHTML = opts;
-      if (members.some((m) => Number(m.user_id ?? m.id) === myId)) fromSel.value = String(myId);
-      const other = members.find((m) => Number(m.user_id ?? m.id) !== myId);
-      if (other) toSel.value = String(other.user_id ?? other.id);
-    }
-
-    document.getElementById("pay-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      hideBanner(appBanner);
-      const fromUserId = Number(document.getElementById("pay-from-select").value);
-      const toUserId = Number(document.getElementById("pay-to-select").value);
-      const amt = parseFloat(document.getElementById("pay-amount-input").value);
-      if (!fromUserId || !toUserId || fromUserId === toUserId) {
-        showBanner(appBanner, "Select two different members.", "error");
-        return;
-      }
-      if (isNaN(amt) || amt <= 0) {
-        showBanner(appBanner, "Enter a valid positive amount.", "error");
-        return;
-      }
-      try {
-        await apiFetch("/transfers", {
-          method: "POST",
-          body: JSON.stringify({
-            group_id: state.currentGroupId,
-            from_user_id: fromUserId,
-            to_user_id: toUserId,
-            amount_cents: Math.round(amt * 100),
-          }),
-        });
-        document.getElementById("pay-amount-input").value = "";
-        await navigateTo("groupDetails");
-      } catch (err) {
-        showBanner(appBanner, err.message, "error");
-      }
-    });
 
     // ---------------- FRIENDS PAGE ----------------
     document.getElementById("toggle-record-payment-btn").addEventListener("click", () => {
@@ -2938,7 +3608,7 @@
                 data-friend-id="${f.user_id}"
                 aria-label="Delete friend ${escapeHtml(f.username)}"
                 title="Delete friend"
-              >&#128465;</button>
+              >X</button>
             </div>
             ${isConfirming ? `
               <div class="confirm-box" role="alert">
@@ -3006,41 +3676,95 @@
       const tabFriend = document.getElementById("shortcut-tab-friend");
       const panelGroup = document.getElementById("shortcut-group-panel");
       const panelFriend = document.getElementById("shortcut-friend-panel");
+      const groupSelectCard = document.getElementById("shortcut-group-select-card");
       const groupSelect = document.getElementById("shortcut-group-select");
+      const noGroupsMsg = document.getElementById("shortcut-no-groups-msg");
+      const builderMount = document.getElementById("shortcut-group-builder-mount");
+
+      // Show only the two standalone buttons initially until one is clicked
+      tabGroup.classList.remove("active");
+      tabFriend.classList.remove("active");
+      panelGroup.classList.add("hidden");
+      panelFriend.classList.add("hidden");
+      builderMount.classList.add("hidden");
+      builderMount.innerHTML = "";
 
       try {
         await syncFriendsFromServer();
       } catch (_) {}
       refreshFriendSelects();
 
-      if (!state.groups.length && state.user?.id) {
+      if (state.user?.id) {
         try {
           const res = await apiFetch(`/users/${state.user.id}/groups`);
           const arr = Array.isArray(res) ? res : (res?.groups || []);
-          state.groups = arr.map((g) => ({ id: Number(g.id ?? g.group_id), name: g.name || `Group #${g.id}`, net_cents: 0 }));
+          state.groups = arr.map((g) => ({
+            id: Number(g.id ?? g.group_id),
+            name: g.name || `Group #${g.id}`,
+            net_cents: 0,
+          }));
         } catch (_) {}
       }
-
-      groupSelect.innerHTML = state.groups.length
-        ? state.groups.map((g) => `<option value="${g.id}">${escapeHtml(g.name)}</option>`).join("")
-        : `<option value="">No groups available</option>`;
-
-      async function reloadGroupBuilder() {
-        if (!groupSelect.value) {
-          document.getElementById("shortcut-group-builder-mount").innerHTML = `<div class="group-sub">Create a group first to add a group expense.</div>`;
-          return;
-        }
-        await renderExpenseBuilderInto("shortcut-group-builder-mount", Number(groupSelect.value), "groups");
-      }
-
-      groupSelect.onchange = reloadGroupBuilder;
-      await reloadGroupBuilder();
 
       tabGroup.onclick = () => {
         tabGroup.classList.add("active");
         tabFriend.classList.remove("active");
         panelGroup.classList.remove("hidden");
         panelFriend.classList.add("hidden");
+
+        if (!state.groups.length) {
+          groupSelectCard.classList.add("hidden");
+          noGroupsMsg.classList.remove("hidden");
+          builderMount.classList.add("hidden");
+          builderMount.innerHTML = "";
+          return;
+        }
+
+        noGroupsMsg.classList.add("hidden");
+        groupSelectCard.classList.remove("hidden");
+        builderMount.classList.add("hidden");
+        builderMount.innerHTML = "";
+
+        groupSelect.innerHTML =
+          `<option value="" selected disabled>Choose a group...</option>` +
+          state.groups.map((g) => `<option value="${g.id}">${escapeHtml(g.name)}</option>`).join("");
+      };
+
+      groupSelect.onchange = async () => {
+        const selectedGroupId = Number(groupSelect.value);
+        if (!selectedGroupId) {
+          builderMount.classList.add("hidden");
+          builderMount.innerHTML = "";
+          return;
+        }
+
+        let preservedDraft = null;
+        if (!builderMount.classList.contains("hidden") && builderMount.querySelector(".exp-name-input")) {
+          const activeTab = builderMount.querySelector(".seg-tab.active");
+          const itemBoxes = Array.from(builderMount.querySelectorAll(".item-row-box"));
+          preservedDraft = {
+            mode: activeTab ? activeTab.dataset.mode : "equal",
+            name: builderMount.querySelector(".exp-name-input")?.value || "",
+            amount: builderMount.querySelector(".exp-amount-input")?.value || "",
+            payerId: Number(builderMount.querySelector(".exp-payer-select")?.value || state.user?.id || 0),
+            items: itemBoxes.length
+              ? itemBoxes.map((box) => ({
+                  name: box.querySelector(".item-name")?.value || "",
+                  price: box.querySelector(".item-price")?.value || "",
+                  existingClaimants: [],
+                }))
+              : [{ name: "", price: "", existingClaimants: [] }],
+          };
+        }
+
+        builderMount.classList.remove("hidden");
+        await renderExpenseBuilderInto(
+          "shortcut-group-builder-mount",
+          selectedGroupId,
+          "groupDetails",
+          null,
+          { preservedDraft }
+        );
       };
 
       tabFriend.onclick = () => {
