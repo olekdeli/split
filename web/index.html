@@ -1402,8 +1402,9 @@
               <option value="to_friend">I pay friend (settle / reduce what I owe)</option>
               <option value="from_friend">Friend pays me (record money received)</option>
             </select>
+            <div id="friend-pay-hint" class="group-sub" style="display:flex; align-items:center; justify-content:space-between; gap:8px;"></div>
             <input id="friend-pay-amount" type="number" step="0.01" min="0.01" class="input-control light" placeholder="Amount ($)" required />
-            <button type="submit" class="submit-btn" style="height:44px; margin-top:0;">Save payment</button>
+            <button id="friend-pay-submit-btn" type="submit" class="submit-btn" style="height:44px; margin-top:0;">Save payment</button>
           </form>
         </div>
 
@@ -1568,6 +1569,7 @@
       directExpenses: JSON.parse(localStorage.getItem(DIRECT_EXPENSES_KEY) || "[]"),
       profilePic: localStorage.getItem(PROFILE_PIC_KEY) || "",
       userCache: {},
+      friendGroupNetByUserId: {},
       currentGroupId: null,
       currentGroupDetail: null,
       balanceBackTarget: "home",
@@ -1778,6 +1780,7 @@
       state.user = null;
       state.groups = [];
       state.userCache = {};
+      state.friendGroupNetByUserId = {};
       state.pendingDeleteFriendId = null;
       state.openClaimBillId = null;
       state.editingBillData = null;
@@ -1917,6 +1920,201 @@
 
     document.addEventListener("click", closeAllDropdownMenus);
 
+    // ---------------- FIFO OLDEST-UNPAID SCOPE RESOLUTION & SPILLOVER ----------------
+    function parseBillOrderMeta(bill, details) {
+      const bid = Number(bill?.id ?? bill?.bill_id ?? details?.bill?.id ?? 0);
+      const rawDate = bill?.created_at ?? details?.bill?.created_at ?? null;
+      const parsedMs = rawDate ? Date.parse(rawDate) : NaN;
+      return {
+        billId: bid || Number.MAX_SAFE_INTEGER,
+        timestamp: Number.isFinite(parsedMs) ? parsedMs : null,
+      };
+    }
+
+    function compareBillOrder(a, b) {
+      if (a.timestamp !== null && b.timestamp !== null && a.timestamp !== b.timestamp) {
+        return a.timestamp - b.timestamp;
+      }
+      return a.billId - b.billId;
+    }
+
+    function computeBillLentCents(lenderId, borrowerId, bill, details) {
+      const lid = Number(lenderId);
+      const bid = Number(borrowerId);
+      if (!lid || !bid || lid === bid) return 0;
+
+      const charges = Array.isArray(details?.charges) ? details.charges : [];
+      if (charges.length) {
+        let sum = 0;
+        for (const c of charges) {
+          if (Number(c.lender_id) === lid && Number(c.borrower_id) === bid) {
+            sum += Number(c.amount_cents || 0);
+          }
+        }
+        return sum;
+      }
+
+      const payerId = Number(bill?.payer_id ?? details?.bill?.payer_id ?? 0);
+      if (payerId !== lid) return 0;
+
+      const impact = computeUserExpenseImpact(bid, bill, details);
+      if (!impact.excluded && impact.deltaCents < 0) {
+        return Math.abs(Number(impact.deltaCents));
+      }
+      return 0;
+    }
+
+    function findOldestUnpaidBillOrder(billsWithDetails, lenderId, borrowerId, currentOwedCents) {
+      const relevant = [];
+      let fallbackOrder = null;
+
+      for (const { bill, details } of billsWithDetails) {
+        const order = parseBillOrderMeta(bill, details);
+        const payerId = Number(bill?.payer_id ?? details?.bill?.payer_id ?? 0);
+        if (payerId === Number(lenderId)) {
+          if (!fallbackOrder || compareBillOrder(order, fallbackOrder) < 0) {
+            fallbackOrder = order;
+          }
+        }
+        const lentCents = computeBillLentCents(lenderId, borrowerId, bill, details);
+        if (lentCents > 0) {
+          relevant.push({ order, lentCents });
+        }
+      }
+
+      if (!relevant.length) {
+        return fallbackOrder || { billId: Number.MAX_SAFE_INTEGER, timestamp: null };
+      }
+
+      relevant.sort((a, b) => compareBillOrder(a.order, b.order));
+
+      const totalLentCents = relevant.reduce((sum, item) => sum + item.lentCents, 0);
+      let alreadyPaidCents = Math.max(0, totalLentCents - Number(currentOwedCents || 0));
+
+      for (const item of relevant) {
+        if (alreadyPaidCents >= item.lentCents) {
+          alreadyPaidCents -= item.lentCents;
+        } else {
+          return item.order;
+        }
+      }
+
+      return relevant[0].order;
+    }
+
+    async function resolveOldestUnpaidScopes(payerId, payeeId) {
+      const pId = Number(payerId);
+      const rId = Number(payeeId);
+      const myId = Number(state.user?.id);
+      if (!pId || !rId || pId === rId) return [];
+
+      await syncFriendsFromServer().catch(() => {});
+
+      let groups = state.groups || [];
+      if (myId) {
+        try {
+          const gRes = await apiFetch(`/users/${myId}/groups`);
+          const arr = Array.isArray(gRes) ? gRes : (gRes?.groups || []);
+          groups = arr.map((g) => ({
+            id: Number(g.id ?? g.group_id),
+            name: g.name || `Group #${g.id}`,
+            photo_url: g.photo_url || state.groupMeta[Number(g.id ?? g.group_id)]?.photo_url || "",
+            net_cents: 0,
+          }));
+          state.groups = groups;
+        } catch (_) {}
+      }
+
+      const unsettledScopes = [];
+
+      // 1. Inspect every group where payerId currently owes payeeId
+      await Promise.all(
+        groups.map(async (g) => {
+          const gid = Number(g.id);
+          if (!gid) return;
+          let pairNet = 0;
+          try {
+            const pRes = await apiFetch(`/balances/pair?group_id=${gid}&user_id=${pId}&other_user_id=${rId}`);
+            pairNet = Number(pRes?.net_cents ?? 0);
+          } catch (_) {}
+
+          if (pairNet < 0) {
+            const owedCents = Math.abs(pairNet);
+            let bills = [];
+            try {
+              const bRes = await apiFetch(`/groups/${gid}/bills`);
+              bills = Array.isArray(bRes) ? bRes : (bRes?.bills || []);
+            } catch (_) {}
+
+            const billsWithDetails = await Promise.all(
+              bills.map(async (b) => {
+                const bid = Number(b.id ?? b.bill_id);
+                let details = null;
+                if (bid) {
+                  try { details = await apiFetch(`/bills/${bid}`); } catch (_) {}
+                }
+                return { bill: b, details };
+              })
+            );
+
+            const oldestOrder = findOldestUnpaidBillOrder(billsWithDetails, rId, pId, owedCents);
+            unsettledScopes.push({
+              groupId: gid,
+              scopeLabel: g.name || `Group #${gid}`,
+              owedCents,
+              oldestOrder,
+            });
+          }
+        })
+      );
+
+      // 2. Inspect direct (non-group) balance between payerId and payeeId
+      const friendEdge = getFriendsForCurrentUser().find(
+        (f) => Number(f.user_id) === (pId === myId ? rId : pId)
+      );
+      let directOwedCents = 0;
+      if (friendEdge) {
+        const myDirectNet = Number(friendEdge.net_cents || 0);
+        if (pId === myId && myDirectNet < 0) {
+          directOwedCents = Math.abs(myDirectNet);
+        } else if (rId === myId && myDirectNet > 0) {
+          directOwedCents = myDirectNet;
+        }
+      }
+
+      if (directOwedCents > 0) {
+        let directBills = [];
+        try {
+          const dbRes = await apiFetch(`/users/${myId}/bills`);
+          const arr = Array.isArray(dbRes) ? dbRes : (dbRes?.bills || []);
+          directBills = arr.filter((b) => b.group_id === null || b.group_id === undefined);
+        } catch (_) {}
+
+        const directBillsWithDetails = await Promise.all(
+          directBills.map(async (b) => {
+            const bid = Number(b.id ?? b.bill_id);
+            let details = null;
+            if (bid) {
+              try { details = await apiFetch(`/bills/${bid}`); } catch (_) {}
+            }
+            return { bill: b, details };
+          })
+        );
+
+        const oldestOrder = findOldestUnpaidBillOrder(directBillsWithDetails, rId, pId, directOwedCents);
+        unsettledScopes.push({
+          groupId: null,
+          scopeLabel: "Direct",
+          owedCents: directOwedCents,
+          oldestOrder,
+        });
+      }
+
+      // Sort scopes from oldest unpaid expense to newest
+      unsettledScopes.sort((a, b) => compareBillOrder(a.oldestOrder, b.oldestOrder));
+      return unsettledScopes;
+    }
+
     // ---------------- GROUP SLIDING OVERLAY MENUS ----------------
     function openViewMembersSheet() {
       const members = state.currentGroupDetail?.members || [];
@@ -1996,8 +2194,15 @@
     }
 
     async function openPaySheet(prefill = null) {
-      const groupId = Number(state.currentGroupId);
-      let members = state.currentGroupDetail?.members || [];
+      const hasExplicitScopes = Array.isArray(prefill?.scopes);
+      const groupId = hasExplicitScopes
+        ? (prefill.scopes[0]?.groupId ?? null)
+        : (prefill && "groupId" in prefill ? prefill.groupId : Number(state.currentGroupId));
+
+      let members = (!hasExplicitScopes && state.currentGroupDetail?.members)
+        ? [...state.currentGroupDetail.members]
+        : [];
+
       if (!members.length && groupId) {
         try {
           const mRes = await apiFetch(`/groups/${groupId}/members`);
@@ -2006,11 +2211,23 @@
       }
 
       const myId = Number(state.user?.id);
-      const opts = members
-        .map((m) => {
-          const id = Number(m.user_id ?? m.id);
-          return `<option value="${id}">${escapeHtml(m.username || m.name || `User #${id}`)}</option>`;
-        })
+      const userMap = new Map();
+      if (myId) {
+        userMap.set(myId, state.user?.username || "You");
+      }
+      for (const m of members) {
+        const id = Number(m.user_id ?? m.id);
+        if (id) userMap.set(id, m.username || m.name || `User #${id}`);
+      }
+      if (prefill?.fromUserId && !userMap.has(Number(prefill.fromUserId))) {
+        userMap.set(Number(prefill.fromUserId), prefill.fromUsername || state.userCache[Number(prefill.fromUserId)] || `User #${prefill.fromUserId}`);
+      }
+      if (prefill?.toUserId && !userMap.has(Number(prefill.toUserId))) {
+        userMap.set(Number(prefill.toUserId), prefill.toUsername || state.userCache[Number(prefill.toUserId)] || `User #${prefill.toUserId}`);
+      }
+
+      const opts = Array.from(userMap.entries())
+        .map(([id, name]) => `<option value="${id}">${escapeHtml(name)}</option>`)
         .join("");
 
       const fallbackOpt = `<option value="${myId}">${escapeHtml(state.user?.username || "You")}</option>`;
@@ -2044,9 +2261,9 @@
         if (prefill.toUserId) toSel.value = String(prefill.toUserId);
         amountInp.value = prefill.amountCents > 0 ? (prefill.amountCents / 100).toFixed(2) : "";
       } else {
-        if (members.some((m) => Number(m.user_id ?? m.id) === myId)) fromSel.value = String(myId);
-        const other = members.find((m) => Number(m.user_id ?? m.id) !== myId);
-        if (other) toSel.value = String(other.user_id ?? other.id);
+        if (userMap.has(myId)) fromSel.value = String(myId);
+        const otherId = Array.from(userMap.keys()).find((id) => id !== myId);
+        if (otherId) toSel.value = String(otherId);
         amountInp.value = "";
       }
 
@@ -2072,19 +2289,69 @@
         submitBtn.disabled = true;
         submitBtn.textContent = "Recording...";
 
+        const totalTransferCents = Math.round(amt * 100);
+
         try {
-          await apiFetch("/transfers", {
-            method: "POST",
-            body: JSON.stringify({
-              group_id: groupId,
-              from_user_id: fromUserId,
-              to_user_id: toUserId,
-              amount_cents: Math.round(amt * 100),
-            }),
-          });
-          closeBottomSheet();
-          showBanner(appBanner, "Transfer recorded.", "info");
-          await loadGroupDetails(groupId);
+          if (hasExplicitScopes) {
+            const orderedScopes = await resolveOldestUnpaidScopes(fromUserId, toUserId);
+            const totalOwedCents = orderedScopes.reduce((sum, s) => sum + s.owedCents, 0);
+
+            if (totalOwedCents <= 0) {
+              closeBottomSheet();
+              showBanner(appBanner, "No unpaid charges remain between these users.", "error");
+              return;
+            }
+            if (totalTransferCents > totalOwedCents) {
+              closeBottomSheet();
+              showBanner(
+                appBanner,
+                `Amount exceeds total unsettled debt of ${formatMoney(totalOwedCents)}. Enter ${formatMoney(totalOwedCents)} or less so no charge is overpaid.`,
+                "error"
+              );
+              return;
+            }
+
+            let remainingCents = totalTransferCents;
+            const allocations = [];
+            for (const scope of orderedScopes) {
+              if (remainingCents <= 0) break;
+              const allocCents = Math.min(remainingCents, scope.owedCents);
+              if (allocCents > 0) {
+                await apiFetch("/transfers", {
+                  method: "POST",
+                  body: JSON.stringify({
+                    group_id: scope.groupId,
+                    from_user_id: fromUserId,
+                    to_user_id: toUserId,
+                    amount_cents: allocCents,
+                  }),
+                });
+                allocations.push(`${formatMoney(allocCents)} to ${scope.scopeLabel}`);
+                remainingCents -= allocCents;
+              }
+            }
+
+            closeBottomSheet();
+            showBanner(appBanner, `Transfer recorded (${allocations.join(", ")}).`, "info");
+          } else {
+            await apiFetch("/transfers", {
+              method: "POST",
+              body: JSON.stringify({
+                group_id: groupId || null,
+                from_user_id: fromUserId,
+                to_user_id: toUserId,
+                amount_cents: totalTransferCents,
+              }),
+            });
+            closeBottomSheet();
+            showBanner(appBanner, "Transfer recorded.", "info");
+          }
+
+          if (typeof prefill?.onSuccess === "function") {
+            await prefill.onSuccess();
+          } else if (groupId) {
+            await loadGroupDetails(groupId);
+          }
         } catch (err) {
           closeBottomSheet();
           showBanner(appBanner, err.message, "error");
@@ -2521,7 +2788,20 @@
       const peerMap = new Map();
 
       try {
-        await syncFriendsFromServer();
+        await Promise.all([
+          syncFriendsFromServer().catch(() => {}),
+          (async () => {
+            if (!myId) return;
+            const gRes = await apiFetch(`/users/${myId}/groups`);
+            const arr = Array.isArray(gRes) ? gRes : (gRes?.groups || []);
+            state.groups = arr.map((g) => ({
+              id: Number(g.id ?? g.group_id),
+              name: g.name || `Group #${g.id}`,
+              photo_url: g.photo_url || state.groupMeta[Number(g.id ?? g.group_id)]?.photo_url || "",
+              net_cents: 0,
+            }));
+          })().catch(() => {}),
+        ]);
       } catch (_) {}
 
       for (const g of state.groups) {
@@ -2542,10 +2822,13 @@
             pairNet = Number(pRes?.net_cents ?? 0);
           } catch (_) {}
           if (pairNet !== 0) {
-            if (!peerMap.has(otherId)) peerMap.set(otherId, { name, netCents: 0, groups: new Set() });
+            if (!peerMap.has(otherId)) {
+              peerMap.set(otherId, { userId: otherId, name, netCents: 0, groups: new Set(), scopes: [] });
+            }
             const entry = peerMap.get(otherId);
             entry.netCents += pairNet;
             entry.groups.add(g.name);
+            entry.scopes.push({ groupId: Number(g.id), groupName: g.name, netCents: pairNet });
           }
         }
       }
@@ -2554,10 +2837,13 @@
         const net = Number(f.net_cents || 0);
         if (net !== 0) {
           const peerId = Number(f.user_id);
-          if (!peerMap.has(peerId)) peerMap.set(peerId, { name: f.username, netCents: 0, groups: new Set() });
+          if (!peerMap.has(peerId)) {
+            peerMap.set(peerId, { userId: peerId, name: f.username, netCents: 0, groups: new Set(), scopes: [] });
+          }
           const entry = peerMap.get(peerId);
           entry.netCents += net;
           entry.groups.add("Direct (no group)");
+          entry.scopes.push({ groupId: null, groupName: "Direct (no group)", netCents: net });
         }
       }
 
@@ -2570,20 +2856,52 @@
       container.innerHTML = rows
         .map((r) => {
           const groupsStr = Array.from(r.groups).join(", ");
-          const amtHtml = r.netCents > 0
-            ? `<span class="amt-pos">Owes you ${formatMoney(r.netCents)}</span>`
-            : `<span class="amt-neg">You owe ${formatMoney(Math.abs(r.netCents))}</span>`;
+          if (r.netCents < 0) {
+            const owedCents = Math.abs(r.netCents);
+            return `
+              <div class="expense-square">
+                <div style="min-width:0; flex:1;">
+                  <div class="expense-name">${escapeHtml(r.name)}</div>
+                  <div class="expense-payer"><span class="amt-neg">You owe ${formatMoney(owedCents)}</span></div>
+                  <div class="expense-payer">Scope: ${escapeHtml(groupsStr)}</div>
+                </div>
+                <button
+                  type="button"
+                  class="sheet-pay-btn total-breakdown-pay-btn"
+                  data-user-id="${r.userId}"
+                  data-amount-cents="${owedCents}"
+                >Pay</button>
+              </div>
+            `;
+          }
           return `
             <div class="expense-square">
-              <div>
+              <div style="min-width:0; flex:1;">
                 <div class="expense-name">${escapeHtml(r.name)}</div>
                 <div class="expense-payer">Scope: ${escapeHtml(groupsStr)}</div>
               </div>
-              <div class="expense-amt">${amtHtml}</div>
+              <div class="expense-amt"><span class="amt-pos">Owes you ${formatMoney(r.netCents)}</span></div>
             </div>
           `;
         })
         .join("");
+
+      container.querySelectorAll(".total-breakdown-pay-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const toUserId = Number(btn.dataset.userId);
+          const amountCents = Number(btn.dataset.amountCents);
+          const peerEntry = peerMap.get(toUserId);
+          await openPaySheet({
+            fromUserId: myId,
+            fromUsername: state.user?.username || "You",
+            toUserId,
+            toUsername: peerEntry?.name || state.userCache[toUserId] || `User #${toUserId}`,
+            amountCents,
+            scopes: peerEntry?.scopes || [],
+            onSuccess: loadTotalBalanceBreakdown,
+          });
+        });
+      });
     }
 
     // ---------------- ADD GROUP ----------------
@@ -3489,10 +3807,54 @@
     }
 
     // ---------------- FRIENDS PAGE ----------------
+    function updateFriendPaymentHint() {
+      const hintEl = document.getElementById("friend-pay-hint");
+      if (!hintEl) return;
+      const target = document.getElementById("friend-pay-target")?.value;
+      const dir = document.getElementById("friend-pay-direction")?.value;
+      const friend = getFriendsForCurrentUser().find((f) => f.username === target);
+
+      if (!friend) {
+        hintEl.innerHTML = "";
+        return;
+      }
+
+      const directNet = Number(friend.net_cents || 0);
+      const groupNet = Number(state.friendGroupNetByUserId[Number(friend.user_id)] || 0);
+      const totalNet = directNet + groupNet;
+
+      const settleableCents = dir === "to_friend"
+        ? (totalNet < 0 ? Math.abs(totalNet) : 0)
+        : (totalNet > 0 ? totalNet : 0);
+
+      if (settleableCents > 0) {
+        const label = dir === "to_friend"
+          ? `Unsettled owed to ${escapeHtml(friend.username)}: ${formatMoney(settleableCents)} (oldest first)`
+          : `${escapeHtml(friend.username)} owes you: ${formatMoney(settleableCents)} (oldest first)`;
+        hintEl.innerHTML = `
+          <span>${label}</span>
+          <button type="button" id="friend-settle-full-btn" class="small-btn" style="padding:4px 9px; font-size:12px;">Settle full</button>
+        `;
+        document.getElementById("friend-settle-full-btn")?.addEventListener("click", () => {
+          document.getElementById("friend-pay-amount").value = (settleableCents / 100).toFixed(2);
+        });
+      } else {
+        const msg = dir === "to_friend"
+          ? `You have no unpaid debt to ${escapeHtml(friend.username)}.`
+          : `${escapeHtml(friend.username)} has no unpaid debt to you.`;
+        hintEl.innerHTML = `<span>${msg}</span>`;
+      }
+    }
+
     document.getElementById("toggle-record-payment-btn").addEventListener("click", () => {
-      document.getElementById("friend-payment-form").classList.toggle("hidden");
+      const form = document.getElementById("friend-payment-form");
+      form.classList.toggle("hidden");
       refreshFriendSelects();
+      updateFriendPaymentHint();
     });
+
+    document.getElementById("friend-pay-target").addEventListener("change", updateFriendPaymentHint);
+    document.getElementById("friend-pay-direction").addEventListener("change", updateFriendPaymentHint);
 
     document.getElementById("confirm-add-friend-btn").addEventListener("click", async () => {
       hideBanner(appBanner);
@@ -3553,26 +3915,71 @@
       const dir = document.getElementById("friend-pay-direction").value;
       const amt = parseFloat(document.getElementById("friend-pay-amount").value);
       if (!target || isNaN(amt) || amt <= 0) return;
-      const cents = Math.round(amt * 100);
+
+      const totalTransferCents = Math.round(amt * 100);
       const friend = getFriendsForCurrentUser().find((f) => f.username === target);
       if (!friend?.user_id) return;
 
+      const myId = Number(state.user?.id);
+      const friendId = Number(friend.user_id);
+      const payerId = dir === "to_friend" ? myId : friendId;
+      const payeeId = dir === "to_friend" ? friendId : myId;
+
+      const submitBtn = document.getElementById("friend-pay-submit-btn");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Settling oldest charges...";
+
       try {
-        await apiFetch("/transfers", {
-          method: "POST",
-          body: JSON.stringify({
-            group_id: null,
-            from_user_id: dir === "to_friend" ? Number(state.user?.id) : Number(friend.user_id),
-            to_user_id: dir === "to_friend" ? Number(friend.user_id) : Number(state.user?.id),
-            amount_cents: cents,
-          }),
-        });
+        const orderedScopes = await resolveOldestUnpaidScopes(payerId, payeeId);
+        const totalOwedCents = orderedScopes.reduce((sum, s) => sum + s.owedCents, 0);
+
+        if (totalOwedCents <= 0) {
+          const msg = dir === "to_friend"
+            ? `You are already settled with ${friend.username} (no unpaid charges).`
+            : `${friend.username} has no unpaid charges to settle with you.`;
+          showBanner(appBanner, msg, "error");
+          return;
+        }
+
+        if (totalTransferCents > totalOwedCents) {
+          showBanner(
+            appBanner,
+            `Amount exceeds total unsettled debt of ${formatMoney(totalOwedCents)} with ${friend.username}. Enter ${formatMoney(totalOwedCents)} or less so no charge is overpaid.`,
+            "error"
+          );
+          return;
+        }
+
+        let remainingCents = totalTransferCents;
+        const allocations = [];
+
+        for (const scope of orderedScopes) {
+          if (remainingCents <= 0) break;
+          const allocCents = Math.min(remainingCents, scope.owedCents);
+          if (allocCents > 0) {
+            await apiFetch("/transfers", {
+              method: "POST",
+              body: JSON.stringify({
+                group_id: scope.groupId,
+                from_user_id: payerId,
+                to_user_id: payeeId,
+                amount_cents: allocCents,
+              }),
+            });
+            allocations.push(`${formatMoney(allocCents)} to ${scope.scopeLabel}`);
+            remainingCents -= allocCents;
+          }
+        }
+
         document.getElementById("friend-pay-amount").value = "";
         document.getElementById("friend-payment-form").classList.add("hidden");
         await renderFriendsPage();
-        showBanner(appBanner, "Payment recorded.", "info");
+        showBanner(appBanner, `Payment recorded (${allocations.join(", ")}).`, "info");
       } catch (err) {
         showBanner(appBanner, err.message, "error");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Save payment";
       }
     });
 
@@ -3585,14 +3992,24 @@
       }
 
       list.innerHTML = friends.map((f) => {
-        const sharedGroups = state.groups.filter((g) => g.net_cents !== 0).map((g) => g.name);
-        const net = Number(f.net_cents || 0);
+        const directNet = Number(f.net_cents || 0);
+        const groupNet = Number(state.friendGroupNetByUserId[Number(f.user_id)] || 0);
+        const totalNet = directNet + groupNet;
+
         let status = "Settled";
-        if (net < 0) {
-          status = `You owe <span class="amt-neg">${formatMoney(Math.abs(net))}</span>${sharedGroups.length ? ` (active groups: ${escapeHtml(sharedGroups.join(", "))})` : ""}`;
-        } else if (net > 0) {
-          status = `Owes you <span class="amt-pos">${formatMoney(net)}</span>`;
+        if (totalNet < 0) {
+          status = `You owe <span class="amt-neg">${formatMoney(Math.abs(totalNet))}</span>`;
+        } else if (totalNet > 0) {
+          status = `Owes you <span class="amt-pos">${formatMoney(totalNet)}</span>`;
         }
+
+        let breakdownNote = "";
+        if (directNet !== 0 && groupNet !== 0) {
+          breakdownNote = `<div class="group-sub" style="font-size:12px;">Direct: ${formatMoney(directNet)} &middot; Groups: ${formatMoney(groupNet)}</div>`;
+        } else if (groupNet !== 0 && directNet === 0) {
+          breakdownNote = `<div class="group-sub" style="font-size:12px;">In shared groups</div>`;
+        }
+
         const isConfirming = Number(state.pendingDeleteFriendId) === Number(f.user_id);
         return `
           <div class="friend-card-wrap">
@@ -3601,6 +4018,7 @@
               <div class="group-meta">
                 <div class="group-name">${escapeHtml(f.username)}</div>
                 <div class="group-sub">${status}</div>
+                ${breakdownNote}
               </div>
               <button
                 type="button"
@@ -3660,13 +4078,49 @@
     }
 
     async function renderFriendsPage() {
+      const myId = Number(state.user?.id);
       try {
-        await syncFriendsFromServer();
+        await Promise.all([
+          syncFriendsFromServer(),
+          (async () => {
+            if (!myId) return;
+            const gRes = await apiFetch(`/users/${myId}/groups`);
+            const arr = Array.isArray(gRes) ? gRes : (gRes?.groups || []);
+            state.groups = arr.map((g) => ({
+              id: Number(g.id ?? g.group_id),
+              name: g.name || `Group #${g.id}`,
+              photo_url: g.photo_url || state.groupMeta[Number(g.id ?? g.group_id)]?.photo_url || "",
+              net_cents: 0,
+            }));
+          })().catch(() => {}),
+        ]);
       } catch (err) {
         showBanner(appBanner, err.message, "error");
       }
 
+      const groupNetByFriend = {};
+      const friends = getFriendsForCurrentUser();
+      if (myId && friends.length && state.groups.length) {
+        await Promise.all(
+          friends.map(async (f) => {
+            const fid = Number(f.user_id);
+            let sumGroupNet = 0;
+            await Promise.all(
+              state.groups.map(async (g) => {
+                try {
+                  const pRes = await apiFetch(`/balances/pair?group_id=${g.id}&user_id=${myId}&other_user_id=${fid}`);
+                  sumGroupNet += Number(pRes?.net_cents ?? 0);
+                } catch (_) {}
+              })
+            );
+            groupNetByFriend[fid] = sumGroupNet;
+          })
+        );
+      }
+      state.friendGroupNetByUserId = groupNetByFriend;
+
       refreshFriendSelects();
+      updateFriendPaymentHint();
       renderFriendsListOnly();
     }
 
